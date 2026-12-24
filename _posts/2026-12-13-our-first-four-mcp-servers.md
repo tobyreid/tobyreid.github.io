@@ -51,7 +51,7 @@ As for keeping one customer's data away from another, the model never gets to sa
 
 Not every client can do a browser sign-in. A merchant's own server has no person to click a button, and some tools can only send a fixed header. At the end of October we added both a machine-to-machine route and an API key for those.
 
-`ask_trudi` is now switched off in production, so the direct tools are the only way in. We're live with a few pilot merchants.
+We're live with a few pilot merchants.
 
 ## 3. The back-office admin tool
 
