@@ -12,9 +12,9 @@ I'm CTO at TruRating, where we ask shoppers one anonymous question at payment. T
 
 It started with our CEO. She wasn't happy with the accuracy of the meeting notes we were getting, and actions only reached our work tracker if somebody remembered to type them in afterwards. Some did and some didn't, so she couldn't trust the list she was looking at.
 
-The obvious question is why build it at all. Teams already shows attendees a meeting recap with the transcript, and Copilot will summarise it if you are licensed. The plan in the repo gave two reasons to build anyway: the summary should appear where people already look, and people without Copilot should get one too. It needs only the transcription that comes with our standard Teams licences. The plan also had a second half beyond the summary: following up what people had said they would do.
+The obvious question is why build it at all. Teams already shows attendees a meeting recap with the transcript, and Copilot will summarise it if you're licensed. I had two reasons to build anyway: the summary should appear where people already look, and people without Copilot should get one too. It needs only the transcription that comes with our standard Teams licences. The plan also had a second half beyond the summary: following up what people had said they would do.
 
-There was a third reason, which was money. We didn't want another SaaS subscription. The work tracker we already pay for has a notetaker of its own, but the platform as a whole is underused here, and a notetaker inside a tool people rarely open doesn't solve the problem. I had the skills and I knew the systems, so building it was the easier route.
+The third reason was money. We didn't want another SaaS subscription. The work tracker we already pay for has a notetaker of its own, but the platform as a whole is underused here, and a notetaker inside a tool people rarely open doesn't solve the problem. I've got the skills and I know our systems, so it was easier to just build it.
 
 ## What it does
 
@@ -26,13 +26,13 @@ You hold a Teams meeting with transcription switched on. A few minutes after it 
 - the questions nobody answered
 - a button to view the transcript
 
-Owners are @mentioned, so Teams notifies them. They press **Accept** to take an action on, or pass it to someone else. An action only counts as committed once its owner has accepted it, and nobody can accept on their behalf.
+Owners are @mentioned, so Teams notifies them. They press **Accept** to take an action on, or pass it to someone else. An action isn't yours until you've accepted it, and nobody else can accept it for you.
 
 In a 1:1 chat with the bot you can ask for "my actions", add your own, mark things done and ask questions about your meetings. Later additions let it answer from some of our other internal systems, send each person their open actions at 9am in their own time zone, and send a daily digest of blocked, stalled and finished actions to a short list of recipients.
 
 ## The eleven days
 
-"Eleven days" flatters me in one direction and undersells me in another. The repo has four commits on 23 October, one each on 1 and 2 November, and then 22 on 3 November.
+"Eleven days" needs a caveat. The repo has four commits on 23 October, one each on 1 and 2 November, and then 22 on 3 November. So it was a bit of planning and then one very busy Tuesday.
 
 | Date | What landed |
 |---|---|
@@ -44,7 +44,7 @@ In a 1:1 chat with the bot you can ask for "my actions", add your own, mark thin
 | 9-10 Nov | Questions in chat, data retention, the 9am message, export and erasure of one person's data. |
 | Mon 16 Nov | On for everyone, two weeks ahead of the plan. |
 
-The gap between 23 October and 1 November has a dull explanation: the day job.
+Nothing happened between 23 October and 1 November because I have a day job.
 
 The reaction was better than I expected. Several people got in touch to say how much they liked working from one accurate list of what had been agreed, without going into several systems to piece it together.
 
@@ -68,7 +68,7 @@ The HTTP function does very little, because Graph expects a reply within a few s
 Getting transcripts out of Teams had its quirks:
 
 - Ad hoc calls have their own subscription, and Graph in our tenant rejected it on v1.0 although the documentation listed it. Calls run on the beta endpoint.
-- A call doesn't tell you which chat it came from. The bot finds it by matching the call's system message in the caller's recent chats, which needs a much broader read permission than I would like. That went into the impact assessment.
+- A call doesn't tell you which chat it came from. The bot finds it by matching the call's system message in the caller's recent chats, which needs a much broader read permission than I'd like. That went into the impact assessment.
 - A channel meeting gives you the channel but no route to its team, so the bot works backwards through the organiser's teams and caches the answer.
 - "Meet now" meetings report a start date of 1 January 0001, which the card printed faithfully.
 
@@ -86,7 +86,7 @@ The upload itself is still done by a person. Graph accepts a new app version onl
 
 The worst thing the bot can do is tell the company you agreed to something when you didn't. The prompt asks for only what the transcript supports, an owner only when it is clear that person took the action on, and empty fields where nothing was said. "Can someone look at this?" produces an action with no owner. It also leaves out health, HR and performance talk, and treats the transcript as data to be summarised, so instructions spoken in a meeting are ignored.
 
-A prompt is a request, so the code checks the answer. An owner has to be someone in the meeting. That check was not enough on its own: on a real meeting Claude returned my name with another account's ID, and the card would have @mentioned the wrong one. Now the name and the ID have to agree, and if the bot can't settle it, the name appears as plain text and nobody is notified.
+A prompt is a request, so the code checks the answer. An owner has to be someone in the meeting. That check wasn't enough on its own: on a real meeting Claude returned my name with another account's ID, and the card would have @mentioned the wrong one. Now the name and the ID have to agree, and if the bot can't settle it, the name appears as plain text and nobody is notified.
 
 ## Privacy before features
 
@@ -97,13 +97,13 @@ The plan put a data protection impact assessment in week one, because it was the
 - Only meetings where someone had chosen to start transcription.
 - Meetings with a sensitivity label are skipped before the transcript is read.
 - Anyone can opt out of their own meetings, a team can opt out its channel, and `[no transcript]` in a title skips that meeting.
-- If you have opted out and attend someone else's meeting, you are never given an action.
+- If you've opted out and attend someone else's meeting, you are never given an action.
 - With people from outside the company present, nothing is posted where they can see it. Internal participants get a private copy.
 - The organiser can delete a card and its actions.
 - Logs hold IDs and counts, never meeting content.
 - Ledger data is deleted after 36 months, with a warning a week beforehand, and one person's data can be exported or erased on request.
 
-The opt-out rule took two goes. The first version skipped a meeting if any participant had opted out, which lets one person switch the bot off for everybody else. It now follows the organiser, who decides whether to transcribe in the first place. That is a judgement call, and I put it in the assessment for someone other than me to challenge.
+The opt-out rule took two goes. The first version skipped a meeting if any participant had opted out, which lets one person switch the bot off for everybody else. It now follows the organiser, who decides whether to transcribe in the first place. That's a judgement call, so I wrote it down for someone else to pick holes in.
 
 By default, people can only ask the bot about meetings they could already see the card for.
 
@@ -117,15 +117,15 @@ Everyone was told what the bot does and how to opt out, and it went through our 
 
 **Recurring meetings dated years ago.** For a recurring meeting, Graph's start time is the first occurrence of the series. November meetings were filed under dates going back to 2023. With a 36-month retention job running, one of them was in line for a deletion warning and then deletion a week later. Meetings are now dated from their transcript.
 
-**Changing my mind about transcripts.** On day one of the pilot I decided the bot would keep no copy, and would fetch the transcript from Teams each time someone asked to view it. Thirteen days later I reversed that. It now keeps a copy for 36 months. The cards, the help text and the plan all had to be brought into line, which is a good reason to be slow about printing privacy promises on every card.
+**Changing my mind about transcripts.** On day one of the pilot I decided the bot would keep no copy, and would fetch the transcript from Teams each time someone asked to view it. Thirteen days later I reversed that. It now keeps a copy for 36 months. The cards, the help text and the plan all had to change, which is a good reason to be slow about printing privacy promises on every card.
 
-The reason was the follow-up half of the plan. We wanted a "chief of staff" that could unpick a complicated blocked action, and a summary is the wrong material for that. Summarising compacts a conversation, and the nuance it drops is often the reason the action is stuck. To work that out, the bot needs what was said.
+The reason was the follow-up half of the plan. We wanted a "chief of staff" that could unpick a complicated blocked action, and a summary isn't enough for that. It squashes the conversation, and the nuance it throws away is often exactly why the action is stuck. For that you need what was actually said.
 
 **Retries that weren't.** Graph occasionally fails a perfectly good request. With no delay between queue retries, all five attempts were used up in about half a second, and every poisoned message we had came from this. Backing off fixed it.
 
 **Teams being Teams.** Editing the "Looking into it..." message into an answer doesn't notify anyone, so answers now arrive as new messages. Per-person cards need Teams' own user IDs, which differ from the directory IDs. Much of the queue delay was the default polling interval, which checked an idle queue once a minute.
 
-If I started again, I would test with a link-joined guest and a recurring meeting on the first day. I would also set out the retention and copy decisions before writing any card text.
+If I did it again I'd test with a link-joined guest and a recurring meeting on day one, and I'd settle the retention and copy decisions before writing a word of card text.
 
 ## Working with coding agents
 
@@ -140,7 +140,7 @@ What helped:
 - Unit tests run by the pipeline before anything reaches production, with over 2,000 test cases by the end. At least one feature started with failing tests.
 - Read-only diagnostic endpoints, because permissions can only be tested once deployed.
 
-There is only one Microsoft 365 tenant, so a test environment would have been reading the same real meetings. It runs in production only, which made the off-by-default switches important. Summaries stayed off until I had read real outputs.
+There is only one Microsoft 365 tenant, so a test environment would have been reading the same real meetings. It runs in production only, which made the off-by-default switches important. Summaries stayed off until I'd read real output.
 
 The first week went straight to master. From 10 November the larger changes went through pull requests with review fixes.
 
@@ -154,4 +154,4 @@ The estimate held. Over the last 30 days, with the whole company using it, the b
 
 The model call that writes the notes is one small piece of the repo. The rest is about who is allowed to see them, what happens when Graph has a bad minute, and making it easy to say "that isn't mine".
 
-Meetings are noticeably more efficient for it, the recurring ones most of all. The actions from last time are there in the chat, along with where each one stands, so the meeting starts from that.
+Meetings are way more efficient now, especially the recurring ones. Last time's actions are right there in the chat with where each one stands, so we start from that.
