@@ -94,7 +94,7 @@ If you've got a modern identity provider, you may get most of this for free. We 
 
 - **Protected resource metadata (RFC 9728)** lives on each MCP server. It tells the client which authorisation server to go to.
 - **Authorisation server metadata (RFC 8414)** is where the client looks to find the endpoints. We only published the OpenID Connect version. Claude was happy with that. VS Code asked for the other address, got a 404 and reported that we didn't support registration at all. The fix was to serve the same document at both.
-- **Dynamic client registration (RFC 7591)** lets a client introduce itself. We keep a tight rein on which clients are accepted, so strangers can't fill the clients table.
+- **Dynamic client registration (RFC 7591)** lets a client introduce itself. We keep a tight rein on which clients are accepted.
 - **PKCE (RFC 7636)** stops a stolen sign-in code being any use to whoever stole it.
 - **Native app redirects (RFC 8252)** cover desktop tools, which listen on a local port they can't predict, so the port is allowed to differ. Cursor uses its own `cursor://` address instead, which we refused until September.
 - **Issuer identification (RFC 9207)** adds the server's name to the sign-in response. ChatGPT only uses its stable callback address if the server does this, so registration failed until December, when we added it.
